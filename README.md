@@ -1,6 +1,5 @@
 # Merge Monsters 🐲
 
-A Merge Dragons clone for Telegram Mini Apps with in-app purchases and ads.
 
 ## Features
 - 🎮 Merge gameplay mechanics
@@ -10,7 +9,6 @@ A Merge Dragons clone for Telegram Mini Apps with in-app purchases and ads.
 - 📱 Mobile-optimized
 
 ## Play Now
-[Play in Telegram](https://t.me/your_bot)
+
 
 ## GitHub Pages URL
-https://YOUR_USERNAME.github.io/merge-monsters
