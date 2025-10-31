@@ -1,4 +1,4 @@
- // js/payments.js
+// js/payments.js
 class PaymentSystem {
     constructor() {
         this.products = {
@@ -36,6 +36,7 @@ class PaymentSystem {
                 rewards: { energy: 500, gems: 100 }
             }
         };
+        this.tg = null;
     }
 
     init() {
@@ -44,11 +45,44 @@ class PaymentSystem {
             this.tg.expand();
             this.tg.ready();
         }
+        console.log('PaymentSystem initialized');
+    }
+
+    showShop() {
+        console.log('showShop method called');
+        const shopModal = document.getElementById('shopModal');
+        const shopItems = document.getElementById('shopItems');
+        
+        if (!shopModal) {
+            console.error('Shop modal not found!');
+            return;
+        }
+        
+        shopItems.innerHTML = '';
+        
+        Object.values(this.products).forEach(product => {
+            const item = document.createElement('div');
+            item.className = 'shop-item';
+            item.innerHTML = `
+                <h3>${product.title[i18n.currentLang]}</h3>
+                <p>${product.description[i18n.currentLang]}</p>
+                <div class="price">${product.price / 100} ₽</div>
+            `;
+            item.onclick = () => this.buyProduct(product.id);
+            shopItems.appendChild(item);
+        });
+        
+        shopModal.style.display = 'block';
+        console.log('Shop modal displayed');
     }
 
     async buyProduct(productId) {
+        console.log('Buying product:', productId);
         const product = this.products[productId];
-        if (!product) return false;
+        if (!product) {
+            console.error('Product not found:', productId);
+            return false;
+        }
 
         const currentLang = i18n.currentLang;
         
@@ -61,15 +95,17 @@ class PaymentSystem {
                 prices: [{ 
                     label: product.currency, 
                     amount: product.price 
-                }],
-                suggested_tip_amounts: [1000, 5000, 10000]
+                }]
             }, (status) => {
                 if (status === 'paid') {
                     this.processSuccessfulPayment(productId);
+                } else {
+                    console.log('Payment failed or cancelled');
                 }
             });
         } else {
             // Fallback для тестирования
+            console.log('Telegram Payments not available, using test mode');
             this.processSuccessfulPayment(productId);
         }
     }
@@ -93,6 +129,9 @@ class PaymentSystem {
         if (this.tg?.HapticFeedback) {
             this.tg.HapticFeedback.impactOccurred('heavy');
         }
+
+        // Закрываем магазин после покупки
+        this.closeShop();
     }
 
     showSuccessMessage(productId) {
@@ -104,25 +143,11 @@ class PaymentSystem {
         alert(messages[i18n.currentLang]);
     }
 
-    showShop() {
+    closeShop() {
         const shopModal = document.getElementById('shopModal');
-        const shopItems = document.getElementById('shopItems');
-        
-        shopItems.innerHTML = '';
-        
-        Object.values(this.products).forEach(product => {
-            const item = document.createElement('div');
-            item.className = 'shop-item';
-            item.innerHTML = `
-                <h3>${product.title[i18n.currentLang]}</h3>
-                <p>${product.description[i18n.currentLang]}</p>
-                <div class="price">${product.price / 100} ₽</div>
-            `;
-            item.onclick = () => this.buyProduct(product.id);
-            shopItems.appendChild(item);
-        });
-        
-        shopModal.style.display = 'block';
+        if (shopModal) {
+            shopModal.style.display = 'none';
+        }
     }
 }
 
